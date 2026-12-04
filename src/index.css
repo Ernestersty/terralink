@@ -171,3 +171,18 @@ div[style*="linear-gradient(145deg"] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Align legacy transaction rows and remaining legacy accents with the new theme. */
+div[style*="rgba(30, 41, 59"],
+div[style*="rgba(0, 194, 203"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tl-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+[style*="#00C2CB"], [style*="#00c2cb"],
+[style*="#00bcd4"], [style*="#0ea5e9"] {
+  color: var(--tl-gold-light) !important;
+  border-color: var(--tl-line) !important;
+}
