@@ -17,7 +17,7 @@ export default function Property({ item, userRole, onAction }) {
     <div className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all">
       <div className="relative">
         <img 
-          src={item.image_url || "https://images.unsplash.com/photo-1564013799919-ab600027ffc6"} 
+          src={item.image_url || undefined} 
           alt={item.title} 
           className="h-48 w-full object-cover"
         />
