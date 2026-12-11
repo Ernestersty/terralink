@@ -24,8 +24,10 @@ export default function BuyerDashboard() {
       setMapLoaded(true);
       return;
     }
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+    if (!apiKey) { alert('Google Maps is not configured yet. Please contact TerraLink support.'); return; }
     const script = document.createElement('script');
-    script.src = 'https://maps.googleapis.com/maps/api/js?v=weekly';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
     script.async = true;
     script.defer = true;
     script.onload = () => setMapLoaded(true);
@@ -59,15 +61,19 @@ export default function BuyerDashboard() {
                 title: prop.title,
               });
 
-              const infoWindow = new window.google.maps.InfoWindow({
-                content: `
-                  <div style="color:#111; padding:12px; font-family:'Inter',sans-serif; min-width:200px;">
-                    <strong style="display:block; margin-bottom:8px; font-size:14px;">${prop.title}</strong>
-                    <span style="display:block; font-size:12px; color:#555; margin-bottom:6px;">📍 ${prop.location}</span>
-                    <span style="color:#00C2CB; font-weight:600; font-size:13px;">TZS ${Number(prop.price || 0).toLocaleString()}</span>
-                  </div>
-                `
-              });
+              const infoContent = document.createElement('div');
+              infoContent.style.cssText = 'color:#111; padding:12px; font-family:system-ui,sans-serif; min-width:200px;';
+              const titleNode = document.createElement('strong');
+              titleNode.textContent = prop.title || 'Property';
+              titleNode.style.cssText = 'display:block; margin-bottom:8px; font-size:14px;';
+              const locationNode = document.createElement('div');
+              locationNode.textContent = '📍 ' + (prop.location || '');
+              locationNode.style.cssText = 'font-size:12px; color:#555; margin-bottom:6px;';
+              const priceNode = document.createElement('div');
+              priceNode.textContent = 'TZS ' + Number(prop.price || 0).toLocaleString();
+              priceNode.style.cssText = 'color:#8a6b16; font-weight:600; font-size:13px;';
+              infoContent.append(titleNode, locationNode, priceNode);
+              const infoWindow = new window.google.maps.InfoWindow({ content: infoContent });
 
               marker.addListener('click', () => {
                 infoWindow.open(window.buyerMap, marker);
