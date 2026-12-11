@@ -383,7 +383,7 @@ export default function Auth({ onAuthSuccess, onNavigate }) {
                 <div className="form-group">
                   <label style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', color: 'var(--muted)', fontSize: '12px', lineHeight: 1.6 }}>
                     <input type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} style={{ marginTop: '3px' }} />
-                    <span>I have read the <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('terms')}>Terms</button> and <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('privacy')}>Privacy Policy</button>.</span>
+                    <span>I have read the <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('terms')}>Terms</button> and <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('privacy')}>Privacy Policy</button>. <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('cookies')}>Cookie Notice</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('dmca')}>Copyright / DMCA</button></span>
                   </label>
                 </div>
                 {ageError && <p role="alert" style={{ color: '#ff8585', fontSize: '12px', margin: '0 0 14px' }}>{ageError}</p>}
