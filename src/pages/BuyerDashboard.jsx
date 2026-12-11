@@ -11,12 +11,12 @@ export default function BuyerDashboard() {
   const [selectedPropertyForPayment, setSelectedPropertyForPayment] = useState(null);
   const [currentBuyerId, setCurrentBuyerId] = useState(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapLoadRequested, setMapLoadRequested] = useState(false);
   const { handleDownloadClick } = usePwaDownload();
 
   useEffect(() => {
     fetchGlobalMarketplace();
     fetchAuthenticatedUserSession();
-    loadGoogleMapsScript();
   }, []);
 
   const loadGoogleMapsScript = () => {
@@ -31,6 +31,10 @@ export default function BuyerDashboard() {
     script.onload = () => setMapLoaded(true);
     document.body.appendChild(script);
   };
+
+  useEffect(() => {
+    if (activeTab === 'map' && mapLoadRequested && !mapLoaded) loadGoogleMapsScript();
+  }, [activeTab, mapLoadRequested, mapLoaded]);
 
   useEffect(() => {
     if (activeTab === 'map' && mapLoaded && properties.length > 0 && !window.buyerMapInitialized) {
@@ -53,7 +57,6 @@ export default function BuyerDashboard() {
                 position: { lat, lng },
                 map: window.buyerMap,
                 title: prop.title,
-                icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
               });
 
               const infoWindow = new window.google.maps.InfoWindow({
@@ -122,7 +125,6 @@ export default function BuyerDashboard() {
   return (
     <>
       <style dangerouslySetInnerHTML={{__html: `
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700&display=swap');
         :root {
           --teal: #00C2CB;
           --teal-light: #33d1d8;
@@ -373,7 +375,7 @@ export default function BuyerDashboard() {
               {mapLoaded ? (
                 <div id="buyer-properties-map" />
               ) : (
-                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>Loading map...</div>
+                <div className="third-party-map-prompt"><p>Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.</p><button type="button" onClick={() => setMapLoadRequested(true)}>Load Google Map</button></div>
               )}
             </div>
           )}
