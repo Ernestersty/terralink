@@ -94,7 +94,7 @@ export default function App() {
       setRole(authenticatedRole);
     }} />;
   } else {
-    content = role === 'seller' ? <SellerDashboard /> : <BuyerDashboard />;
+    content = role === 'seller' ? <SellerDashboard allowThirdParty={cookieChoice === 'accepted'} /> : <BuyerDashboard allowThirdParty={cookieChoice === 'accepted'} />;
   }
 
   return (
@@ -104,7 +104,7 @@ export default function App() {
       {!cookieChoice && !legalPage && (
         <aside className="third-party-consent" role="dialog" aria-label="Privacy choices">
           <div>
-            <strong>Optional third-party services</strong>
+            <strong>Privacy choices</strong>
             <p>No analytics, advertising or session-replay tools were found in the inspected code. This choice is saved in your browser for future optional tools. Google Maps is separate and only loads after you click a map-specific button.</p>
           </div>
           <div className="third-party-consent-actions">
