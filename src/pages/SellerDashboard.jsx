@@ -51,8 +51,10 @@ export default function SellerDashboard() {
 
   function loadGoogleMapsScript() {
     if (window.google && window.google.maps) { setMapLoaded(true); return; }
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+    if (!apiKey) { alert('Google Maps is not configured yet. Please contact TerraLink support.'); return; }
     const script = document.createElement('script');
-    script.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&libraries=geocoding&key=';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&libraries=geocoding`;
     script.async = true;
     script.defer = true;
     script.onload = () => setMapLoaded(true);
@@ -292,7 +294,10 @@ export default function SellerDashboard() {
     }
     try {
       let imageUrl = null;
-      if (newProperty.image) imageUrl = await handleImageUpload(newProperty.image);
+      if (newProperty.image) {
+        imageUrl = await handleImageUpload(newProperty.image);
+        if (!imageUrl) return;
+      }
       const { error } = await supabase.from('properties').insert([{
         title: newProperty.title, location: newProperty.location,
         price: parseFloat(newProperty.price), description: newProperty.description || '',
@@ -892,7 +897,7 @@ export default function SellerDashboard() {
                           type="button"
                           className="btn-detect"
                           onClick={handleDetectLocation}
-                          disabled={detectingLocation}
+                          disabled={!mapLoaded || detectingLocation}
                         >
                           {detectingLocation ? (
                             <>
