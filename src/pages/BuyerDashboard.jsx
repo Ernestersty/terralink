@@ -3,7 +3,7 @@ import { supabase } from '/src/supabaseClient.js';
 import PaymentModal from '../components/PaymentModal.jsx';
 import {usePwaDownload} from '/src/hooks/usePwaDownload.js';
 
-export default function BuyerDashboard() {
+export default function BuyerDashboard({ allowThirdParty = false }) {
   const [activeTab, setActiveTab] = useState('dashboard'); 
   const [currency, setCurrency] = useState('TZS');
   const [properties, setProperties] = useState([]);
@@ -35,8 +35,8 @@ export default function BuyerDashboard() {
   };
 
   useEffect(() => {
-    if (activeTab === 'map' && mapLoadRequested && !mapLoaded) loadGoogleMapsScript();
-  }, [activeTab, mapLoadRequested, mapLoaded]);
+    if (activeTab === 'map' && allowThirdParty && mapLoadRequested && !mapLoaded) loadGoogleMapsScript();
+  }, [activeTab, allowThirdParty, mapLoadRequested, mapLoaded]);
 
   useEffect(() => {
     if (activeTab === 'map' && mapLoaded && properties.length > 0 && !window.buyerMapInitialized) {
@@ -381,7 +381,7 @@ export default function BuyerDashboard() {
               {mapLoaded ? (
                 <div id="buyer-properties-map" />
               ) : (
-                <div className="third-party-map-prompt"><p>Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.</p><button type="button" onClick={() => setMapLoadRequested(true)}>Load Google Map</button></div>
+                <div className="third-party-map-prompt"><p>{allowThirdParty ? 'Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.' : 'Google Maps is disabled by your privacy choice. Use Cookie Preferences in the footer to allow optional third-party services.'}</p>{allowThirdParty && <button type="button" onClick={() => setMapLoadRequested(true)}>Load Google Map</button>}</div>
               )}
             </div>
           )}
