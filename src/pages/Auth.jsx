@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { supabase } from '/src/supabaseClient.js';
 
-export default function Auth({ onAuthSuccess }) {
+export default function Auth({ onAuthSuccess, onNavigate }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [userRole, setUserRole] = useState('buyer'); // 'buyer' or 'seller'
   const [loading, setLoading] = useState(false);
+  const [birthDate, setBirthDate] = useState('');
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [ageError, setAgeError] = useState('');
 
   // REDIRECT ROUTING ENGINE
   const handleRedirect = (user, role) => {
@@ -26,6 +29,18 @@ export default function Auth({ onAuthSuccess }) {
 
   const handleAuthentication = async (e) => {
     e.preventDefault();
+    if (isSignUp) {
+      if (!birthDate) { setAgeError('Enter your date of birth to continue.'); return; }
+      const today = new Date();
+      const dob = new Date(`${birthDate}T00:00:00`);
+      let age = today.getFullYear() - dob.getFullYear();
+      const monthDifference = today.getMonth() - dob.getMonth();
+      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < dob.getDate())) age--;
+      if (!Number.isFinite(dob.getTime()) || dob > today) { setAgeError('Enter a valid date of birth.'); return; }
+      if (age < 13) { setAgeError('You must be at least 13 years old to create a TerraLink account.'); return; }
+      if (!legalAccepted) { setAgeError('Please confirm that you have read the Terms and Privacy Policy.'); return; }
+    }
+    setAgeError('');
     setLoading(true);
 
     try {
@@ -89,8 +104,6 @@ export default function Auth({ onAuthSuccess }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{__html: `
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500;600&display=swap');
-
         :root {
           --gold: #C9A84C;
           --gold-light: #E8C87A;
@@ -351,6 +364,34 @@ export default function Auth({ onAuthSuccess }) {
               />
             </div>
 
+            {isSignUp && (
+              <>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="terralink-birth-date">Date of Birth</label>
+                  <input
+                    id="terralink-birth-date"
+                    type="date"
+                    required
+                    max={new Date().toISOString().slice(0, 10)}
+                    className="input-control"
+                    value={birthDate}
+                    onChange={(e) => { setBirthDate(e.target.value); setAgeError(''); }}
+                    autoComplete="bday"
+                  />
+                  <p style={{ color: 'var(--muted)', fontSize: '11px', margin: '7px 0 0' }}>TerraLink is not intended for children under 13. Your date of birth is checked in this form and is not sent to TerraLink or saved in your account.</p>
+                </div>
+                <div className="form-group">
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', color: 'var(--muted)', fontSize: '12px', lineHeight: 1.6 }}>
+                    <input id="terralink-legal-accept" type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} style={{ marginTop: '3px' }} />
+                    <div>
+                      <label htmlFor="terralink-legal-accept">I agree to the Terms and acknowledge the Privacy Policy.</label>
+                      <div><button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('terms')}>Terms</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('privacy')}>Privacy Policy</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('cookies')}>Cookie Notice</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('dmca')}>Copyright / DMCA</button></div>
+                    </div>
+                  </div>
+                </div>
+                {ageError && <p role="alert" style={{ color: '#ff8585', fontSize: '12px', margin: '0 0 14px' }}>{ageError}</p>}
+              </>
+            )}
             {isSignUp && (
               <div className="form-group">
                 <label className="form-label">Account Classification</label>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { supabase } from '../supabaseClient';
 
 export default function PaymentModal({ property, buyerId, onClose, onSuccess }) {
   const [step, setStep] = useState('review');
@@ -58,9 +59,11 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
     setLoading(true);
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error('Your session has expired. Please sign in again.');
       const response = await fetch('/api/payments/initiate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           propertyId: property.id,
           amount: displayAmount,
@@ -95,8 +98,8 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
               Offer Recorded
             </h3>
             <p style={{ ...styles.subtitle, marginBottom: '24px' }}>
-              Your offer has been logged and is awaiting payment confirmation.
-              {isMobileMoney && ' Check your handset for a PIN prompt once the payment provider is connected.'}
+              Your offer has been recorded. This is not a payment and is not a completed transaction.
+              
             </p>
             <div style={{
               background: 'rgba(201,168,76,0.08)',
@@ -130,10 +133,10 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
             <button type="button" onClick={() => onClose && onClose()} style={styles.closeBtn}>✕</button>
           </div>
 
-          <p style={styles.subtitle}>Choose how you'd like to complete this transaction.</p>
+          <p style={styles.subtitle}>Choose a preferred payment method for your offer. No payment is processed here.</p>
 
           <div style={{ ...styles.summaryBox, marginBottom: '20px' }}>
-            <div style={styles.summaryLabel}>Amount Due</div>
+            <div style={styles.summaryLabel}>Offer Amount (not charged)</div>
             <div style={{ ...styles.summaryValue, color: '#E8C87A', fontSize: '20px' }}>
               {currency} {displayAmount.toLocaleString()}
             </div>
@@ -289,8 +292,8 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
               marginBottom: '20px'
             }}>
               {paymentMethod === 'card'
-                ? '💳 You will be redirected to a secure card clearing gateway upon confirmation.'
-                : '🏦 Escrow bank account details will be provided upon confirmation.'}
+                ? '💳 Card payments are not available yet. This screen only records your offer.'
+                : '🏦 Bank transfer and escrow are not available yet. This screen only records your offer.'}
             </p>
           )}
 
@@ -339,7 +342,7 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
                   animation: 'spin 0.7s linear infinite',
                 }} />
               )}
-              {loading ? 'Authorizing...' : 'Authorize Payment'}
+              {loading ? 'Recording...' : 'Record Offer'}
             </button>
           </div>
         </div>
@@ -358,7 +361,7 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
         </div>
 
         <p style={styles.subtitle}>
-          Review transaction terms and confirm your secure offer before moving to payment.
+          Review the offer amount and platform fee. Submitting records an offer only; it does not move money.
         </p>
 
         <div style={styles.summaryBox}>
@@ -386,7 +389,7 @@ export default function PaymentModal({ property, buyerId, onClose, onSuccess }) 
         {error && <div style={styles.errorBox}>⚠️ {error}</div>}
 
         <button type="button" onClick={() => setStep('payment')} style={styles.payBtn}>
-          Continue to Payment →
+          Continue to Offer Details →
         </button>
       </div>
     </div>

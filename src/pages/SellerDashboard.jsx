@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '/src/supabaseClient.js';
 import { usePwaDownload } from '/src/hooks/usePwaDownload.js';
 
-export default function SellerDashboard() {
+export default function SellerDashboard({ allowThirdParty = false }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [properties, setProperties] = useState([]);
   const [transactions, setTransactions] = useState([]);
@@ -43,7 +43,6 @@ export default function SellerDashboard() {
 
   useEffect(() => {
     fetchSellerData();
-    loadGoogleMapsScript();
   }, []);
 
   useEffect(() => {
@@ -52,8 +51,10 @@ export default function SellerDashboard() {
 
   function loadGoogleMapsScript() {
     if (window.google && window.google.maps) { setMapLoaded(true); return; }
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+    if (!apiKey) { alert('Google Maps is not configured yet. Please contact TerraLink support.'); return; }
     const script = document.createElement('script');
-    script.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&libraries=geocoding&key=';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&libraries=geocoding`;
     script.async = true;
     script.defer = true;
     script.onload = () => setMapLoaded(true);
@@ -68,7 +69,6 @@ export default function SellerDashboard() {
       position: { lat, lng },
       map: window.sellerMapInstance,
       title: 'Property Location',
-      icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
       animation: window.google.maps.Animation.DROP,
     });
     window.sellerMapInstance.panTo({ lat, lng });
@@ -105,7 +105,7 @@ export default function SellerDashboard() {
 
     // Change marker to green to confirm saved state
     if (window.sellerMarker) {
-      window.sellerMarker.setIcon('http://maps.google.com/mapfiles/ms/icons/green-dot.png');
+
     }
   }
 
@@ -258,9 +258,23 @@ export default function SellerDashboard() {
   }
 
   const handleImageUpload = async (file) => {
+    if (!file) return null;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('Choose a JPG, PNG, WebP or GIF image.');
+      return null;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert('The image must be 10 MB or smaller.');
+      return null;
+    }
+    const extension = file.type.split('/')[1].replace('jpeg', 'jpg');
+    const fileName = `${crypto.randomUUID()}.${extension}`;
     try {
-      const fileName = `${Date.now()}-${file.name}`;
-      const { error } = await supabase.storage.from('property_images').upload(`${currentSellerId}/${fileName}`, file);
+      const { error } = await supabase.storage.from('property_images').upload(`${currentSellerId}/${fileName}`, file, {
+        contentType: file.type,
+        upsert: false
+      });
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from('property_images').getPublicUrl(`${currentSellerId}/${fileName}`);
       return publicUrl;
@@ -280,7 +294,10 @@ export default function SellerDashboard() {
     }
     try {
       let imageUrl = null;
-      if (newProperty.image) imageUrl = await handleImageUpload(newProperty.image);
+      if (newProperty.image) {
+        imageUrl = await handleImageUpload(newProperty.image);
+        if (!imageUrl) return;
+      }
       const { error } = await supabase.from('properties').insert([{
         title: newProperty.title, location: newProperty.location,
         price: parseFloat(newProperty.price), description: newProperty.description || '',
@@ -337,7 +354,6 @@ export default function SellerDashboard() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500;600&display=swap');
         :root {
           --gold: #C9A84C; --gold-light: #E8C87A; --gold-pale: #F5E8C0;
           --deep: #0A0F1E; --navy: #111827; --card: #131C30; --card2: #192340;
@@ -866,7 +882,7 @@ export default function SellerDashboard() {
                     </div>
                     <div style={{ marginBottom: '16px' }}>
                       <label style={labelStyle}>Property Image</label>
-                      <input type="file" accept="image/*"
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif"
                         onChange={(e) => setNewProperty({ ...newProperty, image: e.target.files?.[0] })}
                         style={{ ...inputStyle, cursor: 'pointer' }} />
                     </div>
@@ -881,7 +897,7 @@ export default function SellerDashboard() {
                           type="button"
                           className="btn-detect"
                           onClick={handleDetectLocation}
-                          disabled={detectingLocation}
+                          disabled={!mapLoaded || detectingLocation}
                         >
                           {detectingLocation ? (
                             <>
@@ -905,12 +921,19 @@ export default function SellerDashboard() {
                         Click anywhere on the map to place a pin, or use Auto-Detect. Then click "Save Location" to confirm.
                       </p>
 
-                      {/* Map */}
-                      <div id="property-location-map" style={{
-                        width: '100%', height: '380px', borderRadius: '10px',
-                        border: `1px solid ${locationSaved ? '#10b981' : 'var(--border)'}`,
-                        marginBottom: '10px', transition: 'border-color 0.3s',
-                      }} />
+                      {/* Google Maps is loaded only after this user action. */}
+                      {!mapLoaded ? (
+                        <div className="third-party-map-prompt">
+                          <p>Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.</p>
+                          {allowThirdParty ? <button type="button" onClick={loadGoogleMapsScript}>Load Google Map</button> : <p>Google Maps is disabled by your privacy choice. Use Cookie Preferences in the footer to allow optional third-party services.</p>}
+                        </div>
+                      ) : (
+                        <div id="property-location-map" style={{
+                          width: '100%', height: '380px', borderRadius: '10px',
+                          border: `1px solid ${locationSaved ? '#10b981' : 'var(--border)'}`,
+                          marginBottom: '10px', transition: 'border-color 0.3s',
+                        }} />
+                      )}
 
                       {/* Status message */}
                       {locationMsg && (

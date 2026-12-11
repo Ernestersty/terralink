@@ -3,7 +3,7 @@ import { supabase } from '/src/supabaseClient.js';
 import PaymentModal from '../components/PaymentModal.jsx';
 import {usePwaDownload} from '/src/hooks/usePwaDownload.js';
 
-export default function BuyerDashboard() {
+export default function BuyerDashboard({ allowThirdParty = false }) {
   const [activeTab, setActiveTab] = useState('dashboard'); 
   const [currency, setCurrency] = useState('TZS');
   const [properties, setProperties] = useState([]);
@@ -11,12 +11,12 @@ export default function BuyerDashboard() {
   const [selectedPropertyForPayment, setSelectedPropertyForPayment] = useState(null);
   const [currentBuyerId, setCurrentBuyerId] = useState(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapLoadRequested, setMapLoadRequested] = useState(false);
   const { handleDownloadClick } = usePwaDownload();
 
   useEffect(() => {
     fetchGlobalMarketplace();
     fetchAuthenticatedUserSession();
-    loadGoogleMapsScript();
   }, []);
 
   const loadGoogleMapsScript = () => {
@@ -24,13 +24,19 @@ export default function BuyerDashboard() {
       setMapLoaded(true);
       return;
     }
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+    if (!apiKey) { alert('Google Maps is not configured yet. Please contact TerraLink support.'); return; }
     const script = document.createElement('script');
-    script.src = 'https://maps.googleapis.com/maps/api/js?v=weekly';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
     script.async = true;
     script.defer = true;
     script.onload = () => setMapLoaded(true);
     document.body.appendChild(script);
   };
+
+  useEffect(() => {
+    if (activeTab === 'map' && allowThirdParty && mapLoadRequested && !mapLoaded) loadGoogleMapsScript();
+  }, [activeTab, allowThirdParty, mapLoadRequested, mapLoaded]);
 
   useEffect(() => {
     if (activeTab === 'map' && mapLoaded && properties.length > 0 && !window.buyerMapInitialized) {
@@ -53,18 +59,21 @@ export default function BuyerDashboard() {
                 position: { lat, lng },
                 map: window.buyerMap,
                 title: prop.title,
-                icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
               });
 
-              const infoWindow = new window.google.maps.InfoWindow({
-                content: `
-                  <div style="color:#111; padding:12px; font-family:'Inter',sans-serif; min-width:200px;">
-                    <strong style="display:block; margin-bottom:8px; font-size:14px;">${prop.title}</strong>
-                    <span style="display:block; font-size:12px; color:#555; margin-bottom:6px;">📍 ${prop.location}</span>
-                    <span style="color:#00C2CB; font-weight:600; font-size:13px;">TZS ${Number(prop.price || 0).toLocaleString()}</span>
-                  </div>
-                `
-              });
+              const infoContent = document.createElement('div');
+              infoContent.style.cssText = 'color:#111; padding:12px; font-family:system-ui,sans-serif; min-width:200px;';
+              const titleNode = document.createElement('strong');
+              titleNode.textContent = prop.title || 'Property';
+              titleNode.style.cssText = 'display:block; margin-bottom:8px; font-size:14px;';
+              const locationNode = document.createElement('div');
+              locationNode.textContent = '📍 ' + (prop.location || '');
+              locationNode.style.cssText = 'font-size:12px; color:#555; margin-bottom:6px;';
+              const priceNode = document.createElement('div');
+              priceNode.textContent = 'TZS ' + Number(prop.price || 0).toLocaleString();
+              priceNode.style.cssText = 'color:#8a6b16; font-weight:600; font-size:13px;';
+              infoContent.append(titleNode, locationNode, priceNode);
+              const infoWindow = new window.google.maps.InfoWindow({ content: infoContent });
 
               marker.addListener('click', () => {
                 infoWindow.open(window.buyerMap, marker);
@@ -122,7 +131,6 @@ export default function BuyerDashboard() {
   return (
     <>
       <style dangerouslySetInnerHTML={{__html: `
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700&display=swap');
         :root {
           --teal: #00C2CB;
           --teal-light: #33d1d8;
@@ -373,7 +381,7 @@ export default function BuyerDashboard() {
               {mapLoaded ? (
                 <div id="buyer-properties-map" />
               ) : (
-                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>Loading map...</div>
+                <div className="third-party-map-prompt"><p>{allowThirdParty ? 'Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.' : 'Google Maps is disabled by your privacy choice. Use Cookie Preferences in the footer to allow optional third-party services.'}</p>{allowThirdParty && <button type="button" onClick={() => setMapLoadRequested(true)}>Load Google Map</button>}</div>
               )}
             </div>
           )}
