@@ -381,10 +381,13 @@ export default function Auth({ onAuthSuccess, onNavigate }) {
                   <p style={{ color: 'var(--muted)', fontSize: '11px', margin: '7px 0 0' }}>TerraLink is not intended for children under 13. Your date of birth is checked in this form and is not sent to TerraLink or saved in your account.</p>
                 </div>
                 <div className="form-group">
-                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', color: 'var(--muted)', fontSize: '12px', lineHeight: 1.6 }}>
-                    <input type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} style={{ marginTop: '3px' }} />
-                    <span>I have read the <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('terms')}>Terms</button> and <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('privacy')}>Privacy Policy</button>. <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('cookies')}>Cookie Notice</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('dmca')}>Copyright / DMCA</button></span>
-                  </label>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '9px', color: 'var(--muted)', fontSize: '12px', lineHeight: 1.6 }}>
+                    <input id="terralink-legal-accept" type="checkbox" required checked={legalAccepted} onChange={(e) => setLegalAccepted(e.target.checked)} style={{ marginTop: '3px' }} />
+                    <div>
+                      <label htmlFor="terralink-legal-accept">I agree to the Terms and acknowledge the Privacy Policy.</label>
+                      <div><button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('terms')}>Terms</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('privacy')}>Privacy Policy</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('cookies')}>Cookie Notice</button> · <button type="button" className="toggle-link-btn" onClick={() => onNavigate?.('dmca')}>Copyright / DMCA</button></div>
+                    </div>
+                  </div>
                 </div>
                 {ageError && <p role="alert" style={{ color: '#ff8585', fontSize: '12px', margin: '0 0 14px' }}>{ageError}</p>}
               </>
