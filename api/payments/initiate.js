@@ -31,6 +31,15 @@ export default async function handler(req, res) {
       return res.status(401).json({ status: 'error', message: 'Your session is invalid or expired. Sign in again.' });
     }
 
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', authData.user.id)
+      .single();
+    if (profileError || profile?.role !== 'buyer') {
+      return res.status(403).json({ status: 'error', message: 'Only buyer accounts can record property offers.' });
+    }
+
     const { propertyId, amount, paymentMethod, phoneNumber } = req.body || {};
     if (!propertyId || amount === undefined || !paymentMethod) {
       return res.status(400).json({ status: 'error', message: 'Missing required offer details.' });
