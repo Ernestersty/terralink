@@ -43,7 +43,6 @@ export default function SellerDashboard() {
 
   useEffect(() => {
     fetchSellerData();
-    loadGoogleMapsScript();
   }, []);
 
   useEffect(() => {
@@ -68,7 +67,6 @@ export default function SellerDashboard() {
       position: { lat, lng },
       map: window.sellerMapInstance,
       title: 'Property Location',
-      icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
       animation: window.google.maps.Animation.DROP,
     });
     window.sellerMapInstance.panTo({ lat, lng });
@@ -105,7 +103,7 @@ export default function SellerDashboard() {
 
     // Change marker to green to confirm saved state
     if (window.sellerMarker) {
-      window.sellerMarker.setIcon('http://maps.google.com/mapfiles/ms/icons/green-dot.png');
+
     }
   }
 
@@ -337,7 +335,6 @@ export default function SellerDashboard() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500;600&display=swap');
         :root {
           --gold: #C9A84C; --gold-light: #E8C87A; --gold-pale: #F5E8C0;
           --deep: #0A0F1E; --navy: #111827; --card: #131C30; --card2: #192340;
