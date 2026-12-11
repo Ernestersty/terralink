@@ -102,10 +102,10 @@ export default function App() {
       {content}
       {footer}
       {!cookieChoice && !legalPage && (
-        <aside className="third-party-consent" role="dialog" aria-label="Optional third-party services">
+        <aside className="third-party-consent" role="dialog" aria-label="Privacy choices">
           <div>
             <strong>Optional third-party services</strong>
-            <p>TerraLink does not load analytics or session-replay tools in the inspected code. Google Maps is an optional feature and will only load after you choose to open a map. Choose whether to allow optional third-party services.</p>
+            <p>No analytics, advertising or session-replay tools were found in the inspected code. This choice is saved in your browser for future optional tools. Google Maps is separate and only loads after you click a map-specific button.</p>
           </div>
           <div className="third-party-consent-actions">
             <button type="button" onClick={() => saveCookieChoice('accepted')}>Accept</button>
