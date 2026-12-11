@@ -256,9 +256,23 @@ export default function SellerDashboard() {
   }
 
   const handleImageUpload = async (file) => {
+    if (!file) return null;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('Choose a JPG, PNG, WebP or GIF image.');
+      return null;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert('The image must be 10 MB or smaller.');
+      return null;
+    }
+    const extension = file.type.split('/')[1].replace('jpeg', 'jpg');
+    const fileName = `${crypto.randomUUID()}.${extension}`;
     try {
-      const fileName = `${Date.now()}-${file.name}`;
-      const { error } = await supabase.storage.from('property_images').upload(`${currentSellerId}/${fileName}`, file);
+      const { error } = await supabase.storage.from('property_images').upload(`${currentSellerId}/${fileName}`, file, {
+        contentType: file.type,
+        upsert: false
+      });
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from('property_images').getPublicUrl(`${currentSellerId}/${fileName}`);
       return publicUrl;
@@ -863,7 +877,7 @@ export default function SellerDashboard() {
                     </div>
                     <div style={{ marginBottom: '16px' }}>
                       <label style={labelStyle}>Property Image</label>
-                      <input type="file" accept="image/*"
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif"
                         onChange={(e) => setNewProperty({ ...newProperty, image: e.target.files?.[0] })}
                         style={{ ...inputStyle, cursor: 'pointer' }} />
                     </div>
