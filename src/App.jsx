@@ -66,6 +66,7 @@ export default function App() {
     try { localStorage.setItem('terralink-third-party-choice', choice); }
     catch { /* The choice remains active for this page view if storage is unavailable. */ }
     setCookieChoice(choice);
+    if (choice === 'rejected') window.location.reload();
   };
 
   const footer = (
@@ -75,7 +76,7 @@ export default function App() {
         <button type="button" onClick={() => setLegalPage('terms')}>Terms</button>
         <button type="button" onClick={() => setLegalPage('cookies')}>Cookie Notice</button>
         <button type="button" onClick={() => setLegalPage('dmca')}>Copyright / DMCA</button>
-        <button type="button" onClick={() => { try { localStorage.removeItem('terralink-third-party-choice'); } catch {} setCookieChoice(null); }}>Cookie Preferences</button>
+        <button type="button" onClick={() => { try { localStorage.removeItem('terralink-third-party-choice'); } catch {} window.location.reload(); }}>Cookie Preferences</button>
       </nav>
       <span>© {new Date().getFullYear()} [COMPANY LEGAL NAME]</span>
     </footer>
