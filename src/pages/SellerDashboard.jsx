@@ -902,12 +902,19 @@ export default function SellerDashboard() {
                         Click anywhere on the map to place a pin, or use Auto-Detect. Then click "Save Location" to confirm.
                       </p>
 
-                      {/* Map */}
-                      <div id="property-location-map" style={{
-                        width: '100%', height: '380px', borderRadius: '10px',
-                        border: `1px solid ${locationSaved ? '#10b981' : 'var(--border)'}`,
-                        marginBottom: '10px', transition: 'border-color 0.3s',
-                      }} />
+                      {/* Google Maps is loaded only after this user action. */}
+                      {!mapLoaded ? (
+                        <div className="third-party-map-prompt">
+                          <p>Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.</p>
+                          <button type="button" onClick={loadGoogleMapsScript}>Load Google Map</button>
+                        </div>
+                      ) : (
+                        <div id="property-location-map" style={{
+                          width: '100%', height: '380px', borderRadius: '10px',
+                          border: `1px solid ${locationSaved ? '#10b981' : 'var(--border)'}`,
+                          marginBottom: '10px', transition: 'border-color 0.3s',
+                        }} />
+                      )}
 
                       {/* Status message */}
                       {locationMsg && (
