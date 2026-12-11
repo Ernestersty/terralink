@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '/src/supabaseClient.js';
 import { usePwaDownload } from '/src/hooks/usePwaDownload.js';
 
-export default function SellerDashboard() {
+export default function SellerDashboard({ allowThirdParty = false }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [properties, setProperties] = useState([]);
   const [transactions, setTransactions] = useState([]);
@@ -925,7 +925,7 @@ export default function SellerDashboard() {
                       {!mapLoaded ? (
                         <div className="third-party-map-prompt">
                           <p>Google Maps is a third-party service. When loaded, Google may receive your IP address and device/browser information.</p>
-                          <button type="button" onClick={loadGoogleMapsScript}>Load Google Map</button>
+                          {allowThirdParty ? <button type="button" onClick={loadGoogleMapsScript}>Load Google Map</button> : <p>Google Maps is disabled by your privacy choice. Use Cookie Preferences in the footer to allow optional third-party services.</p>}
                         </div>
                       ) : (
                         <div id="property-location-map" style={{
